@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 7 MATATAG Tutor Tracker</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f4;
+      --bg-tertiary: #efefed;
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b67;
+      --text-tertiary: #a8a8a3;
+      --border-light: rgba(0,0,0,0.1);
+      --border-medium: rgba(0,0,0,0.18);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --green: #1D9E75;
+      --green-bg: #E1F5EE;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1e1e1c;
+        --bg-secondary: #2a2a28;
+        --bg-tertiary: #333330;
+        --text-primary: #f0efec;
+        --text-secondary: #a8a8a3;
+        --text-tertiary: #6b6b67;
+        --border-light: rgba(255,255,255,0.08);
+        --border-medium: rgba(255,255,255,0.15);
+        --green-bg: #0a3325;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .app-wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    .app-header {
+      margin-bottom: 1.5rem;
+    }
+    .app-header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .app-header p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ── Overall progress card ── */
+    .overall-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border-light);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .stat-block { display: flex; flex-direction: column; gap: 2px; }
+    .stat-block .num { font-size: 24px; font-weight: 600; color: var(--text-primary); }
+    .stat-block .lbl { font-size: 12px; color: var(--text-secondary); }
+    .progress-wrap { flex: 1; min-width: 180px; }
+    .progress-bg {
+      height: 8px;
+      background: var(--border-light);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--green);
+      transition: width 0.3s ease;
+    }
+    .progress-pct {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    /* ── Subject tabs ── */
+    .subject-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-medium);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--font);
+    }
+    .tab-btn:hover { background: var(--bg-secondary); }
+    .tab-btn.active {
+      background: #E6F1FB;
+      color: #185FA5;
+      border-color: #B5D4F4;
+      font-weight: 600;
+    }
+    @media (prefers-color-scheme: dark) {
+      .tab-btn.active {
+        background: #0c2a44;
+        color: #85B7EB;
+        border-color: #185FA5;
+      }
+    }
+
+    /* ── Subject panel ── */
+    .subject-panel {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .subject-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 0.5px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .subject-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+    .subject-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .subject-progress-group { display: flex; align-items: center; gap: 10px; }
+    .mini-bar-bg {
+      width: 100px; height: 6px;
+      background: var(--border-light);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .mini-bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+    .mini-pct { font-size: 12px; color: var(--text-secondary); min-width: 30px; }
+
+    /* ── Quarter section ── */
+    .quarter-section { border-bottom: 0.5px solid var(--border-light); }
+    .quarter-section:last-of-type { border-bottom: none; }
+    .quarter-head {
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s;
+    }
+    .quarter-head:hover { background: var(--bg-secondary); }
+    .quarter-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .q-num-circle {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .q-subtitle { font-weight: 400; font-size: 12px; color: var(--text-tertiary); }
+    .q-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .chevron {
+      font-size: 14px;
+      color: var(--text-tertiary);
+      transition: transform 0.2s;
+    }
+    .chevron.open { transform: rotate(180deg); }
+
+    /* ── Topic list ── */
+    .topic-list { padding: 0.5rem 1.25rem 0.75rem; display: none; }
+    .topic-list.open { display: block; }
+    .topic-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 5px 0;
+      cursor: pointer;
+    }
+    .topic-item:hover .topic-text { color: var(--text-primary); }
+    .topic-check {
+      width: 16px; height: 16px;
+      min-width: 16px;
+      border-radius: 4px;
+      border: 0.5px solid var(--border-medium);
+      background: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      transition: all 0.15s;
+      color: transparent;
+      font-size: 11px;
+    }
+    .topic-check.checked {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+    .topic-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      transition: color 0.1s;
+    }
+    .topic-text.checked {
+      color: var(--text-tertiary);
+      text-decoration: line-through;
+    }
+
+    /* ── Action row ── */
+    .action-row {
+      padding: 0.75rem 1.25rem;
+      border-top: 0.5px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-btn {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-medium);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: var(--font);
+      transition: background 0.1s;
+    }
+    .action-btn:hover { background: var(--bg-secondary); }
+    .save-indicator {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ── Footer ── */
+    .app-footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    @media (max-width: 480px) {
+      .overall-card { flex-direction: column; align-items: flex-start; }
+      .progress-wrap { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <div class="app-header">
+    <h1>Grade 7 MATATAG Tutor Tracker</h1>
+    <p>DepEd MATATAG Curriculum — check off topics as you cover them with your student.</p>
+  </div>
+
+  <!-- Overall progress -->
+  <div class="overall-card">
+    <div class="stat-block">
+      <span class="num" id="overall-done">0</span>
+      <span class="lbl">topics covered</span>
+    </div>
+    <div class="stat-block">
+      <span class="num" id="overall-total">0</span>
+      <span class="lbl">total topics</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bg">
+        <div class="progress-fill" id="overall-bar" style="width:0%"></div>
+      </div>
+      <div class="progress-pct" id="overall-pct">0% complete</div>
+    </div>
+  </div>
+
+  <!-- Subject tabs -->
+  <div class="subject-tabs" id="subject-tabs"></div>
+
+  <!-- Subject panel -->
+  <div id="subject-panel"></div>
+
+  <div class="app-footer">
+    Grade 7 MATATAG Curriculum &mdash; DepEd Philippines &mdash; Progress saved in localStorage
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  CURRICULUM DATA
+// ─────────────────────────────────────────────
+const SUBJECTS = [
+  {
+    id: 'math', label: 'Mathematics', color: '#185FA5',
+    quarters: [
+      {
+        title: 'Quarter 1', subtitle: 'Geometry & Numbers',
+        topics: [
+          { id: 'm1_1', text: 'Regular and irregular polygons and their features/properties' },
+          { id: 'm1_2', text: 'Determination of measures of angles and number of sides of polygons' },
+          { id: 'm1_3', text: 'Application of percentages' },
+          { id: 'm1_4', text: 'Use of rates' },
+          { id: 'm1_5', text: 'Rational numbers' },
+        ]
+      },
+      {
+        title: 'Quarter 2', subtitle: 'Roots, Measures & Sets',
+        topics: [
+          { id: 'm2_1', text: 'Square roots of perfect squares and cube roots of perfect cubes' },
+          { id: 'm2_2', text: 'Irrational numbers' },
+          { id: 'm2_3', text: 'Conversion of units of measure' },
+          { id: 'm2_4', text: 'Volume of square and rectangular pyramids, and cylinders' },
+          { id: 'm2_5', text: 'Sets and subsets, union and intersection using Venn diagrams' },
+          { id: 'm2_6', text: 'Subsets of real numbers' },
+        ]
+      },
+      {
+        title: 'Quarter 3', subtitle: 'Statistics & Integers',
+        topics: [
+          { id: 'm3_1', text: 'Data collection and sampling techniques' },
+          { id: 'm3_2', text: 'Presentation of data in appropriate tables and graphs' },
+          { id: 'm3_3', text: 'Interpretation of statistical graphs' },
+          { id: 'm3_4', text: 'The set of integers: comparing and ordering' },
+          { id: 'm3_5', text: 'Four operations with integers' },
+          { id: 'm3_6', text: 'Simplification of numerical expressions involving integers' },
+          { id: 'm3_7', text: 'Absolute value of an integer' },
+        ]
+      },
+      {
+        title: 'Quarter 4', subtitle: 'Algebra & Scientific Notation',
+        topics: [
+          { id: 'm4_1', text: 'Solution of simple equations' },
+          { id: 'm4_2', text: 'Evaluation of algebraic expressions by substitution' },
+          { id: 'm4_3', text: 'Rearrangement of a formula to make a different variable the subject' },
+          { id: 'm4_4', text: 'Outcomes from experiments (probability)' },
+          { id: 'm4_5', text: 'Operations using scientific notation' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'science', label: 'Science', color: '#0F6E56',
+    quarters: [
+      {
+        title: 'Quarter 1', subtitle: 'Science of Materials',
+        topics: [
+          { id: 's1_1', text: 'Use of models in science' },
+          { id: 's1_2', text: 'The Particle Model and changes of state' },
+          { id: 's1_3', text: 'Planning, following, and recording scientific investigations' },
+          { id: 's1_4', text: 'Solutions, solubility, and concentration' },
+        ]
+      },
+      {
+        title: 'Quarter 2', subtitle: 'Life Science',
+        topics: [
+          { id: 's2_1', text: 'Science equipment: the compound microscope' },
+          { id: 's2_2', text: 'Plant and animal cells (structure and function)' },
+          { id: 's2_3', text: 'Cellular reproduction' },
+          { id: 's2_4', text: 'Levels of biological organization' },
+          { id: 's2_5', text: 'Trophic levels and the transfer of energy' },
+        ]
+      },
+      {
+        title: 'Quarter 3', subtitle: 'Force, Motion & Energy',
+        topics: [
+          { id: 's3_1', text: 'Balanced and unbalanced forces' },
+          { id: 's3_2', text: 'Motion: displacement and velocity' },
+          { id: 's3_3', text: 'Distance-time graphs' },
+          { id: 's3_4', text: 'Identifying and controlling variables in experiments' },
+          { id: 's3_5', text: 'Heat transfer' },
+        ]
+      },
+      {
+        title: 'Quarter 4', subtitle: 'Earth & Space Science',
+        topics: [
+          { id: 's4_1', text: 'System models (Earth systems)' },
+          { id: 's4_2', text: 'Earthquakes: causes, effects, and safety' },
+          { id: 's4_3', text: "The Sun's influence on Earth" },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'english', label: 'English', color: '#993C1D',
+    quarters: [
+      {
+        title: 'Quarter 1', subtitle: 'Philippine Poetry',
+        topics: [
+          { id: 'e1_1', text: 'Introduction to Philippine poetry' },
+          { id: 'e1_2', text: 'Lyric poetry: features, examples, and analysis' },
+          { id: 'e1_3', text: 'Narrative poetry: features, examples, and analysis' },
+          { id: 'e1_4', text: 'Dramatic poetry: features, examples, and analysis' },
+          { id: 'e1_5', text: 'Reading comprehension and literary appreciation' },
+          { id: 'e1_6', text: 'Writing responses to poetry' },
+        ]
+      },
+      {
+        title: 'Quarter 2', subtitle: 'Philippine Prose',
+        topics: [
+          { id: 'e2_1', text: 'Introduction to Philippine prose literature' },
+          { id: 'e2_2', text: 'Short story: elements, structure, and analysis' },
+          { id: 'e2_3', text: 'Novel: plot, character, theme, and setting' },
+          { id: 'e2_4', text: 'Critical reading and literary discussion' },
+          { id: 'e2_5', text: 'Writing summaries and reactions' },
+        ]
+      },
+      {
+        title: 'Quarter 3', subtitle: 'Informational Texts',
+        topics: [
+          { id: 'e3_1', text: 'Introduction to informational/non-fiction texts' },
+          { id: 'e3_2', text: 'Expository texts: purpose, structure, and features' },
+          { id: 'e3_3', text: 'Journalistic texts: news writing and press releases' },
+          { id: 'e3_4', text: 'Feature articles: structure and writing style' },
+          { id: 'e3_5', text: 'Reading for information and critical thinking' },
+        ]
+      },
+      {
+        title: 'Quarter 4', subtitle: 'Writing & Transactional Texts',
+        topics: [
+          { id: 'e4_1', text: 'Expository essays: structure and writing techniques' },
+          { id: 'e4_2', text: 'Developing an argument with evidence' },
+          { id: 'e4_3', text: 'Transactional texts: letter of request (format and purpose)' },
+          { id: 'e4_4', text: 'Editing and revising written work' },
+          { id: 'e4_5', text: 'Vocabulary and grammar in context' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'filipino', label: 'Filipino', color: '#534AB7',
+    quarters: [
+      {
+        title: 'Quarter 1', subtitle: 'Tula sa Panahon ng Katutubo',
+        topics: [
+          { id: 'f1_1', text: 'Tula at karunungang bayan (bugtong, tanaga, sawikain, salawikain, kasabihan)' },
+          { id: 'f1_2', text: 'Awiting-bayan (dalit, oyayi, kundiman, diona, dung-aw, soliranin, talindaw)' },
+          { id: 'f1_3', text: 'Epikong bayan (Alim, Bantugan, Biag ni Lam-ang, Ibalon, Kudaman, Labaw Donggon)' },
+        ]
+      },
+      {
+        title: 'Quarter 2', subtitle: 'Tuluyan sa Panahon ng Katutubo',
+        topics: [
+          { id: 'f2_1', text: 'Kuwentong-bayan: alamat, pabula, kuwentong posong' },
+          { id: 'f2_2', text: 'Dula: katutubong sayaw at rituwal ng babaylan' },
+        ]
+      },
+      {
+        title: 'Quarter 3', subtitle: 'Akda sa Panahon ng Pananakop ng Espanya',
+        topics: [
+          { id: 'f3_1', text: 'Mga akdang panrelihiyon: pasyon at dasal' },
+          { id: 'f3_2', text: 'Akdang pangkagandahang-asal' },
+          { id: 'f3_3', text: 'Dula: senakulo, tibag, Flores de Mayo, Santacruzan' },
+          { id: 'f3_4', text: 'Awit at korido' },
+        ]
+      },
+      {
+        title: 'Quarter 4', subtitle: 'Ibong Adarna',
+        topics: [
+          { id: 'f4_1', text: 'Pagbabasa at pag-aaral ng Ibong Adarna' },
+          { id: 'f4_2', text: 'Pagsusuri ng mga tauhan, tema, at simbolismo' },
+          { id: 'f4_3', text: 'Pakikipag-ugnayan ng akda sa kasaysayan at kultura' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'ap', label: 'Araling Panlipunan', color: '#BA7517',
+    quarters: [
+      {
+        title: 'Quarter 1', subtitle: 'Geography & Ancient History of SEA',
+        topics: [
+          { id: 'ap1_1', text: 'Physical geography of Southeast Asia (location, characteristics)' },
+          { id: 'ap1_2', text: 'Natural resources and sustainable development in SEA' },
+          { id: 'ap1_3', text: 'Human geography: ethnolinguistic groups, belief systems, social structure' },
+          { id: 'ap1_4', text: 'Proliferation of people in SEA (Austronesians, Bellwood, Solheim theories)' },
+          { id: 'ap1_5', text: 'Ancient mainland civilizations (Funan, Angkor/Khmer, Pagan, Ayutthaya)' },
+          { id: 'ap1_6', text: 'Ancient insular civilizations (Srivijaya, Sailendra, Majapahit, Malacca)' },
+          { id: 'ap1_7', text: "Philippines' relations with ancient SEA civilizations" },
+        ]
+      },
+      {
+        title: 'Quarter 2', subtitle: 'Colonialism & Imperialism in SEA',
+        topics: [
+          { id: 'ap2_1', text: 'Concepts: colonialism vs. imperialism, direct vs. indirect' },
+          { id: 'ap2_2', text: 'Case of Thailand as an independent country' },
+          { id: 'ap2_3', text: 'Western imperialism in insular SEA (Philippines, Indonesia, Malaysia)' },
+          { id: 'ap2_4', text: 'Western imperialism in continental SEA (Cambodia, Myanmar, Vietnam)' },
+          { id: 'ap2_5', text: 'Japanese imperialism in the 20th century' },
+        ]
+      },
+      {
+        title: 'Quarter 3', subtitle: 'Nationalism & Independence',
+        topics: [
+          { id: 'ap3_1', text: 'Concepts: nationalism, independence, nationality' },
+          { id: 'ap3_2', text: 'Nationalism and independence in Philippines, Burma, Indonesia, Vietnam' },
+          { id: 'ap3_3', text: 'Challenges to Philippine nationalism after WWII' },
+          { id: 'ap3_4', text: 'Challenges in continental SEA after the Bandung Conference' },
+          { id: 'ap3_5', text: 'Challenges in insular SEA after the Bandung Conference' },
+        ]
+      },
+      {
+        title: 'Quarter 4', subtitle: 'ASEAN & Regional Relations',
+        topics: [
+          { id: 'ap4_1', text: 'Establishment of ASEAN: purpose, history, and structure' },
+          { id: 'ap4_2', text: "ASEAN's successes: ZOPFAN, AFTA, AEC, SEANWFZ, Vision 2020" },
+          { id: 'ap4_3', text: 'The Philippines in ASEAN: accession, role, trade policy' },
+          { id: 'ap4_4', text: 'ASEAN and sustainable development goals' },
+          { id: 'ap4_5', text: 'Human rights in the Philippines and SEA (AICHR, AHRD)' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'tle', label: 'TLE', color: '#3B6D11',
+    quarters: [
+      {
+        title: 'Quarter 1', subtitle: 'ICT',
+        topics: [
+          { id: 't1_1', text: 'Sectors of ICT and career/business opportunities' },
+          { id: 't1_2', text: 'Trends and issues in ICT' },
+          { id: 't1_3', text: 'Occupational Safety and Health (OHS) in ICT' },
+          { id: 't1_4', text: 'Computer number systems and conversion' },
+          { id: 't1_5', text: 'Word processing: page breaks, table of contents, mail merge, references' },
+          { id: 't1_6', text: 'Presentation software: master slide, animation, hyperlinks, action buttons' },
+          { id: 't1_7', text: 'Spreadsheet software: conditional formatting, data analysis' },
+        ]
+      },
+      {
+        title: 'Quarter 2', subtitle: 'Agriculture & Fishery Arts',
+        topics: [
+          { id: 't2_1', text: 'Career and business opportunities in agriculture' },
+          { id: 't2_2', text: 'Safety procedures in farm operations' },
+          { id: 't2_3', text: 'Agricultural practices in crop production' },
+        ]
+      },
+      {
+        title: 'Quarter 3', subtitle: 'Home Economics',
+        topics: [
+          { id: 't3_1', text: 'Home management and family resource management' },
+          { id: 't3_2', text: 'Food preparation: safety and basic techniques' },
+          { id: 't3_3', text: 'Entrepreneurship in home economics' },
+        ]
+      },
+      {
+        title: 'Quarter 4', subtitle: 'Industrial Arts',
+        topics: [
+          { id: 't4_1', text: 'Basic tools and materials in industrial arts' },
+          { id: 't4_2', text: 'Safety practices in the workshop' },
+          { id: 't4_3', text: 'Simple construction and repair projects' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'values', label: 'Values Ed', color: '#993556',
+    quarters: [
+      {
+        title: 'Quarter 1', subtitle: 'Personal Development',
+        topics: [
+          { id: 'v1_1', text: 'Self-awareness and personal identity as a Filipino' },
+          { id: 'v1_2', text: 'Developing a value system: the importance of values' },
+          { id: 'v1_3', text: 'Moral decision-making in everyday situations' },
+        ]
+      },
+      {
+        title: 'Quarter 2', subtitle: 'Family & Social Values',
+        topics: [
+          { id: 'v2_1', text: 'Role of the family in values formation' },
+          { id: 'v2_2', text: 'Respect, responsibility, and relationships' },
+          { id: 'v2_3', text: 'Social responsibility and community service' },
+        ]
+      },
+      {
+        title: 'Quarter 3', subtitle: 'Civic & National Values',
+        topics: [
+          { id: 'v3_1', text: 'Love of country (pagmamahal sa bansa) and nationalism' },
+          { id: 'v3_2', text: 'Civic responsibility and democratic values' },
+          { id: 'v3_3', text: 'Peace education and conflict resolution' },
+        ]
+      },
+      {
+        title: 'Quarter 4', subtitle: 'Environmental & Global Values',
+        topics: [
+          { id: 'v4_1', text: 'Stewardship of the environment' },
+          { id: 'v4_2', text: 'Global citizenship and intercultural understanding' },
+          { id: 'v4_3', text: 'Integrating values in daily life and future goals' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'mapeh', label: 'MAPEH', color: '#5F5E5A',
+    quarters: [
+      {
+        title: 'Quarter 1', subtitle: 'Performing & Visual Arts',
+        topics: [
+          { id: 'ma1_1', text: 'Music: Popular music — vocal and instrumental' },
+          { id: 'ma1_2', text: 'Theater arts: Asian theater practices' },
+          { id: 'ma1_3', text: 'Dance: Contemporary and emerging Southeast Asian dance styles' },
+          { id: 'ma1_4', text: 'Visual art: comics, animation, architecture, weaving' },
+          { id: 'ma1_5', text: 'Film: feature, short, documentary, animation' },
+          { id: 'pe1_1', text: 'PE: Mental health characteristics of adolescents' },
+          { id: 'pe1_2', text: 'PE: Target games (arnis, taekwondo, golf, archery, bowling)' },
+        ]
+      },
+      {
+        title: 'Quarter 2', subtitle: 'Traditional Arts & Invasion Games',
+        topics: [
+          { id: 'ma2_1', text: 'Music: Traditional/folk music common to the Philippines and SEA' },
+          { id: 'ma2_2', text: 'Theater: puppetry and festivals' },
+          { id: 'ma2_3', text: 'Visual arts: embroidery, brass, weaving, pottery, carving, sculpture' },
+          { id: 'pe2_1', text: "PE: Family's role in managing adolescent concerns" },
+          { id: 'pe2_2', text: 'PE: Invasion games (basketball, football, futsal, handball)' },
+        ]
+      },
+      {
+        title: 'Quarter 3', subtitle: 'Nationalistic Arts & Dances',
+        topics: [
+          { id: 'ma3_1', text: 'Music: Philippine National Anthem and nationalistic music' },
+          { id: 'ma3_2', text: 'Theater: street plays and advocacy performances' },
+          { id: 'ma3_3', text: 'Visual arts: textile, prints, painting, installation, architecture, films' },
+          { id: 'pe3_1', text: 'PE: Healthy eating and nutritional concerns during adolescence' },
+          { id: 'pe3_2', text: 'PE: Philippine folk dances (Ba-Ingles, Jota Batangueña, Kuratsa, etc.)' },
+        ]
+      },
+      {
+        title: 'Quarter 4', subtitle: 'SEA Arts & First Aid',
+        topics: [
+          { id: 'ma4_1', text: 'Southeast Asian performing and visual art forms and festivals' },
+          { id: 'ma4_2', text: 'Musical plays, puppetry, traditional attire, and theater' },
+          { id: 'pe4_1', text: 'PE: First aid concepts, objectives, and principles' },
+          { id: 'pe4_2', text: 'PE: Road and water safety' },
+          { id: 'pe4_3', text: 'PE: ASEAN/Asian and Western dances' },
+        ]
+      }
+    ]
+  }
+];
+
+// ─────────────────────────────────────────────
+//  STATE  (persisted in localStorage)
+// ─────────────────────────────────────────────
+const STORAGE_KEY = 'grade7_tutor_tracker_v1';
+let checked = {};
+let activeSubject = 'math';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) checked = JSON.parse(raw);
+  } catch (e) { checked = {}; }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+    const ind = document.getElementById('save-ind');
+    if (ind) {
+      ind.innerHTML = '<i class="ti ti-check"></i> Saved';
+      setTimeout(() => { ind.innerHTML = ''; }, 1500);
+    }
+  } catch (e) {}
+}
+
+// ─────────────────────────────────────────────
+//  COUNTING HELPERS
+// ─────────────────────────────────────────────
+function countAll() {
+  let total = 0, done = 0;
+  SUBJECTS.forEach(s => s.quarters.forEach(q => q.topics.forEach(t => {
+    total++; if (checked[t.id]) done++;
+  })));
+  return { total, done };
+}
+
+function countSubject(subj) {
+  let total = 0, done = 0;
+  subj.quarters.forEach(q => q.topics.forEach(t => {
+    total++; if (checked[t.id]) done++;
+  }));
+  return { total, done };
+}
+
+function countQuarter(q) {
+  let total = 0, done = 0;
+  q.topics.forEach(t => { total++; if (checked[t.id]) done++; });
+  return { total, done };
+}
+
+// ─────────────────────────────────────────────
+//  UI UPDATES
+// ─────────────────────────────────────────────
+function updateOverall() {
+  const { total, done } = countAll();
+  document.getElementById('overall-done').textContent = done;
+  document.getElementById('overall-total').textContent = total;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('overall-bar').style.width = pct + '%';
+  document.getElementById('overall-pct').textContent = pct + '% complete';
+}
+
+function updateTabBadge(subjectId) {
+  const subj = SUBJECTS.find(s => s.id === subjectId);
+  if (!subj) return;
+  const { total, done } = countSubject(subj);
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  const el = document.getElementById('tab-badge-' + subjectId);
+  if (el) el.textContent = pct + '%';
+}
+
+function updateSubjectProgressBar(subjectId) {
+  const subj = SUBJECTS.find(s => s.id === subjectId);
+  if (!subj) return;
+  const { total, done } = countSubject(subj);
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  const fill = document.getElementById('subj-bar-' + subjectId);
+  const meta = document.getElementById('subj-meta-' + subjectId);
+  if (fill) fill.style.width = pct + '%';
+  if (meta) meta.textContent = done + '/' + total + ' topics';
+  subj.quarters.forEach((q, qi) => {
+    const { total: qt, done: qd } = countQuarter(q);
+    const el = document.getElementById('q-stat-' + subjectId + '-' + qi);
+    if (el) el.textContent = qd + '/' + qt;
+    const checkEl = document.getElementById('q-check-' + subjectId + '-' + qi);
+    if (checkEl) checkEl.style.display = (qd === qt && qt > 0) ? 'inline' : 'none';
+  });
+}
+
+// ─────────────────────────────────────────────
+//  EVENT HANDLERS
+// ─────────────────────────────────────────────
+function toggleTopic(id, el) {
+  checked[id] = !checked[id];
+  const checkEl = el.querySelector('.topic-check');
+  const textEl = el.querySelector('.topic-text');
+  if (checked[id]) {
+    checkEl.classList.add('checked');
+    checkEl.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i>';
+    textEl.classList.add('checked');
+  } else {
+    checkEl.classList.remove('checked');
+    checkEl.innerHTML = '';
+    textEl.classList.remove('checked');
+  }
+  updateOverall();
+  updateSubjectProgressBar(activeSubject);
+  updateTabBadge(activeSubject);
+  saveData();
+}
+
+function toggleQuarter(qId) {
+  const list = document.getElementById('qlist-' + qId);
+  const chev = document.getElementById('chev-' + qId);
+  if (!list) return;
+  const isOpen = list.classList.toggle('open');
+  if (chev) chev.classList.toggle('open', isOpen);
+}
+
+function markAllSubject(subjectId, val) {
+  const subj = SUBJECTS.find(s => s.id === subjectId);
+  if (!subj) return;
+  subj.quarters.forEach(q => q.topics.forEach(t => { checked[t.id] = val; }));
+  renderPanel(subjectId);
+  updateOverall();
+  SUBJECTS.forEach(s => updateTabBadge(s.id));
+  saveData();
+}
+
+function switchSubject(id) {
+  activeSubject = id;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.subject === id);
+  });
+  renderPanel(id);
+}
+
+// ─────────────────────────────────────────────
+//  RENDER
+// ─────────────────────────────────────────────
+function renderTabs() {
+  const container = document.getElementById('subject-tabs');
+  container.innerHTML = SUBJECTS.map(s => {
+    const { total, done } = countSubject(s);
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    return `<button
+      class="tab-btn ${s.id === activeSubject ? 'active' : ''}"
+      data-subject="${s.id}"
+      onclick="switchSubject('${s.id}')"
+    >${s.label} <span id="tab-badge-${s.id}" style="font-size:11px;opacity:0.7;">${pct}%</span></button>`;
+  }).join('');
+}
+
+function renderPanel(subjectId) {
+  const subj = SUBJECTS.find(s => s.id === subjectId);
+  if (!subj) return;
+  const { total, done } = countSubject(subj);
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+
+  let html = `
+    <div class="subject-panel">
+      <div class="subject-header">
+        <div>
+          <div class="subject-title">${subj.label}</div>
+          <div class="subject-meta" id="subj-meta-${subj.id}">${done}/${total} topics</div>
+        </div>
+        <div class="subject-progress-group">
+          <div class="mini-bar-bg">
+            <div class="mini-bar-fill" id="subj-bar-${subj.id}" style="width:${pct}%;background:${subj.color};"></div>
+          </div>
+          <span class="mini-pct">${pct}%</span>
+        </div>
+      </div>`;
+
+  subj.quarters.forEach((q, qi) => {
+    const { total: qt, done: qd } = countQuarter(q);
+    const qKey = subj.id + '-q' + qi;
+
+    html += `
+      <div class="quarter-section">
+        <div class="quarter-head" onclick="toggleQuarter('${qKey}')">
+          <div class="quarter-label">
+            <span class="q-num-circle" style="background:${subj.color}22;color:${subj.color};">${qi + 1}</span>
+            ${q.title}
+            <span class="q-subtitle">— ${q.subtitle}</span>
+          </div>
+          <div class="q-stats">
+            <span id="q-stat-${subj.id}-${qi}">${qd}/${qt}</span>
+            <i class="ti ti-circle-check" id="q-check-${subj.id}-${qi}" style="color:#1D9E75;font-size:14px;display:${qd === qt && qt > 0 ? 'inline' : 'none'}"></i>
+            <i class="ti ti-chevron-down chevron" id="chev-${qKey}"></i>
+          </div>
+        </div>
+        <div class="topic-list" id="qlist-${qKey}">`;
+
+    q.topics.forEach(t => {
+      const isChecked = !!checked[t.id];
+      html += `
+          <div class="topic-item" onclick="toggleTopic('${t.id}', this)">
+            <div class="topic-check ${isChecked ? 'checked' : ''}">${isChecked ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}</div>
+            <span class="topic-text ${isChecked ? 'checked' : ''}">${t.text}</span>
+          </div>`;
+    });
+
+    html += `
+        </div>
+      </div>`;
+  });
+
+  html += `
+      <div class="action-row">
+        <button class="action-btn" onclick="markAllSubject('${subj.id}', true)">Mark all done</button>
+        <button class="action-btn" onclick="markAllSubject('${subj.id}', false)">Unmark all</button>
+        <span class="save-indicator" id="save-ind"></span>
+      </div>
+    </div>`;
+
+  document.getElementById('subject-panel').innerHTML = html;
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+function init() {
+  loadData();
+  renderTabs();
+  renderPanel(activeSubject);
+  updateOverall();
+  SUBJECTS.forEach(s => updateTabBadge(s.id));
+}
+
+init();
+</script>
+</body>
+</html>
